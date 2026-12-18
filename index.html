@@ -372,6 +372,165 @@
       .log div {
         padding: 1px 0;
       }
+      /* ---- responsive ---- */
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        min-height: 100dvh;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        touch-action: manipulation;
+        min-height: 44px;
+      }
+      :root {
+        --cw: clamp(38px, 10.5vw, 60px);
+      }
+      .card {
+        width: var(--cw);
+        height: calc(var(--cw) * 1.45);
+        font-size: calc(var(--cw) * 0.36);
+      }
+      .card.mini {
+        width: calc(var(--cw) * 0.68);
+        height: var(--cw);
+        font-size: calc(var(--cw) * 0.26);
+      }
+      .top {
+        flex-wrap: wrap;
+      }
+      .ctl {
+        position: sticky;
+        bottom: 0;
+        padding: 8px 0 2px;
+        background: linear-gradient(#0000, #184a2f 40%);
+        z-index: 2;
+      }
+      .ctl:empty {
+        display: none;
+      }
+      @media (max-width: 520px) {
+        main {
+          padding: 8px;
+        }
+        h1 {
+          font-size: 24px;
+        }
+        .sub {
+          font-size: 14px;
+        }
+        .box {
+          padding: 12px;
+        }
+        .table {
+          padding: 10px;
+          border-width: 4px;
+          border-radius: 16px;
+        }
+        .opps {
+          gap: 6px;
+        }
+        .opp {
+          min-width: 0;
+          flex: 1 1 76px;
+          padding: 6px 8px;
+        }
+        .opp .av {
+          font-size: 22px;
+        }
+        .opp b {
+          font-size: 14px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .msg {
+          font-size: 18px;
+        }
+        .claim {
+          font-size: 17px;
+        }
+        .subm {
+          font-size: 14px;
+        }
+        .hand {
+          gap: 5px 4px;
+        }
+        .pick button {
+          flex: 1 0 38px;
+          min-width: 0;
+          padding: 8px 4px;
+        }
+        .ctl button {
+          flex: 1 1 100%;
+          padding: 12px;
+        }
+        input.code {
+          width: 100px;
+        }
+      }
+      @media (max-height: 520px) and (orientation: landscape) {
+        :root {
+          --cw: clamp(32px, 5.5vw, 44px);
+        }
+        main {
+          padding: 6px;
+        }
+        h1,
+        .sub {
+          display: none;
+        }
+        .table {
+          padding: 8px;
+        }
+        .top {
+          margin-bottom: 4px;
+        }
+        .opps {
+          margin-bottom: 4px;
+        }
+        .mid {
+          flex-direction: row;
+          justify-content: center;
+          gap: 12px;
+          margin: 2px 0;
+        }
+        .msg {
+          font-size: 16px;
+          margin-top: 2px;
+        }
+        .subm {
+          font-size: 13px;
+          margin: 2px auto;
+        }
+        .hand {
+          margin: 6px 0 2px;
+          min-height: 0;
+        }
+        .ctl button {
+          padding: 8px 16px;
+          font-size: 15px;
+          min-height: 40px;
+        }
+      }
+      @media (min-width: 900px) {
+        main {
+          max-width: 1000px;
+        }
+        :root {
+          --cw: 62px;
+        }
+        .opp {
+          min-width: 120px;
+        }
+        .msg {
+          font-size: 24px;
+        }
+        .subm {
+          font-size: 16px;
+        }
+      }
     </style>
   </head>
   <body>
