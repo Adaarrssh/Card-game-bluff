@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bluff – Card Game</title>
+    <meta
+      name="claude:search"
+      content="Bluff, also known as Cheat or BS, is a card game for 2 to 6 players. Play against computer bots or in a private room with a 4-letter code. Put cards face-down, say any number, and catch others who lie. Green felt table, simple English, sound effects."
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <style>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        --bg: #eef3ee;
+        --felt: #2f7d4f;
+        --felt2: #1f5c3a;
+        --panel: #ffffffd9;
+        --text: #16241b;
+        --muted: #5a6b60;
+        --accent: #e08a2e;
+        --danger: #c0392b;
+        --card: #fff;
+        --red: #c0392b;
+        --line: #00000022;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #101712;
+          --panel: #17221bd9;
+          --text: #e8f1ea;
+          --muted: #93a69a;
+          --card: #f4f4f0;
+          --line: #ffffff22;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #101712;
+        --panel: #17221bd9;
+        --text: #e8f1ea;
+        --muted: #93a69a;
+        --card: #f4f4f0;
+        --line: #ffffff22;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.45 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        min-height: 100vh;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 14px;
+      }
+      h1 {
+        margin: 6px 0 2px;
+        font-size: 30px;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0 0 14px;
+      }
+      .box {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+      .box h2 {
+        margin: 0 0 10px;
+        font-size: 18px;
+      }
+      input,
+      select {
+        font: inherit;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: #16241b;
+        max-width: 100%;
+      }
+      input.code {
+        text-transform: uppercase;
+        letter-spacing: 5px;
+        width: 130px;
+        text-align: center;
+        font-weight: 700;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        border-radius: 12px;
+        padding: 11px 18px;
+        background: var(--felt);
+        color: #fff;
+        font-weight: 700;
+      }
+      button.alt {
+        background: var(--accent);
+      }
+      button.red {
+        background: var(--danger);
+      }
+      button.ghost {
+        background: #0000;
+        color: inherit;
+        border: 1px solid var(--line);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      button.sm {
+        padding: 6px 11px;
+        font-size: 14px;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .hide {
+        display: none !important;
+      }
+      .err {
+        color: var(--danger);
+        min-height: 20px;
+        margin: 6px 0 0;
+      }
+      details summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .steps div {
+        padding: 3px 0;
+      }
+      .members div {
+        padding: 4px 0;
+      }
+      .codebig {
+        font-size: 34px;
+        letter-spacing: 7px;
+        font-weight: 800;
+      }
+      /* table */
+      .table {
+        background: radial-gradient(
+          ellipse at center,
+          var(--felt),
+          var(--felt2)
+        );
+        border-radius: 20px;
+        padding: 14px;
+        color: #fff;
+        border: 6px solid #5b3a1e;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 700;
+        margin-bottom: 10px;
+        gap: 8px;
+      }
+      .top button {
+        color: #fff;
+      }
+      .opps {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+      .opp {
+        background: #0003;
+        border-radius: 14px;
+        padding: 8px 12px;
+        min-width: 96px;
+        text-align: center;
+        border: 3px solid transparent;
+      }
+      .opp .av {
+        font-size: 26px;
+      }
+      .opp b {
+        display: block;
+      }
+      .opp span {
+        font-size: 13px;
+        opacity: 0.9;
+      }
+      .opp.turn {
+        border-color: #ffd54a;
+        background: #0006;
+        animation: pulse 1.2s infinite;
+      }
+      .opp.done {
+        opacity: 0.6;
+      }
+      @keyframes pulse {
+        50% {
+          box-shadow: 0 0 14px #ffd54a;
+        }
+      }
+      .mid {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        margin: 6px 0;
+      }
+      .stack {
+        display: flex;
+        align-items: center;
+        min-height: 56px;
+      }
+      .stack .cnt {
+        margin-left: 14px;
+        font-size: 15px;
+      }
+      .claim {
+        font-size: 22px;
+        font-weight: 800;
+        background: #0005;
+        border-radius: 12px;
+        padding: 6px 16px;
+        text-align: center;
+      }
+      .msg {
+        text-align: center;
+        font-size: 20px;
+        font-weight: 800;
+        margin-top: 8px;
+      }
+      .subm {
+        text-align: center;
+        max-width: 600px;
+        margin: 4px auto;
+        font-size: 15px;
+      }
+      .last {
+        text-align: center;
+        font-size: 14px;
+        opacity: 0.9;
+        margin: 4px 0;
+      }
+      .rev {
+        background: #0006;
+        border-radius: 12px;
+        padding: 10px;
+        margin: 8px auto;
+        max-width: 560px;
+        text-align: center;
+        font-weight: 700;
+      }
+      .rev.shake {
+        animation: shake 0.4s;
+      }
+      @keyframes shake {
+        25% {
+          transform: translateX(-8px);
+        }
+        75% {
+          transform: translateX(8px);
+        }
+      }
+      .rev .row {
+        justify-content: center;
+        margin-top: 6px;
+      }
+      .pick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        margin: 8px 0;
+      }
+      .pick button {
+        padding: 8px 12px;
+        min-width: 42px;
+      }
+      .pick button.on {
+        background: var(--accent);
+      }
+      .hand {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        margin: 14px 0 6px;
+        min-height: 60px;
+      }
+      .card {
+        width: 50px;
+        height: 72px;
+        border-radius: 8px;
+        background: var(--card);
+        color: #16241b;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 18px;
+        border: 1px solid #0003;
+        user-select: none;
+        transition: transform 0.12s;
+      }
+      .card.red {
+        color: var(--red);
+      }
+      .card.sel {
+        transform: translateY(-14px);
+        box-shadow: 0 0 0 3px #ffd54a;
+      }
+      .hand .card {
+        cursor: pointer;
+      }
+      .card.mini {
+        width: 34px;
+        height: 50px;
+        font-size: 13px;
+      }
+      .back {
+        background: repeating-linear-gradient(
+          45deg,
+          #2c4a9a,
+          #2c4a9a 5px,
+          #3d5fc0 5px,
+          #3d5fc0 10px
+        );
+        border: 2px solid #fff;
+      }
+      .ctl {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 8px;
+      }
+      .ctl button {
+        padding: 13px 22px;
+        font-size: 17px;
+      }
+      .log {
+        font-size: 13px;
+        margin-top: 10px;
+        opacity: 0.9;
+      }
+      .log div {
+        padding: 1px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>🃏 Bluff</h1>
+      <p class="sub">
+        Get rid of all your cards. Lie to the others – and catch them lying!
+      </p>
+
+      <section id="menu">
+        <div class="box">
+          <h2>Your name</h2>
+          <input id="name" maxlength="14" placeholder="Type your name" />
+        </div>
+        <div class="box">
+          <h2>🤖 Play with bots</h2>
+          <div class="row">
+            <label
+              >How many bots?
+              <select id="nbots">
+                <option>1</option>
+                <option selected>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+              </select></label
+            >
+            <button id="goBots">Start</button>
+          </div>
+        </div>
+        <div class="box">
+          <h2>👫 Play with friends</h2>
+          <div class="row">
+            <button id="mk" class="alt">Make a room</button><span>or</span>
+            <input
+              id="jc"
+              class="code"
+              maxlength="4"
+              placeholder="CODE"
+            /><button id="jn">Join</button>
+          </div>
+          <p class="err" id="merr"></p>
+          <p class="sub" id="onNote" style="margin: 0"></p>
+        </div>
+        <div class="box">
+          <details>
+            <summary>📖 How to play</summary>
+            <div class="steps" style="margin-top: 8px">
+              <div>
+                1️⃣ All cards are shared between players. Finish your cards first
+                to win.
+              </div>
+              <div>
+                2️⃣ To start a round, put 1–4 cards face-down and say ANY number
+                (A, 2 … K). You can lie!
+              </div>
+              <div>
+                3️⃣ Next player: say the same number and put cards,
+                <b>Pass</b> (skip), or press <b>Call Bluff</b> if you think the
+                last player lied.
+              </div>
+              <div>
+                4️⃣ Lie caught → the liar takes the whole pile and the player who
+                called goes next. Wrong guess (it was true) → the caller takes
+                the pile and the truthful player goes next. The winner of the
+                challenge always starts the new round.
+              </div>
+              <div>
+                5️⃣ If everyone passes, the player who put the last cards gets
+                one more chance to add cards. If they pass too, the pile is
+                thrown away and they start a new round.
+              </div>
+              <div>
+                6️⃣ When you run out of cards you are safe. The game goes on
+                until one player is left.
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="lobby" class="hide">
+        <div class="box">
+          <h2>🔒 Private room</h2>
+          <div>Send this code to your friends:</div>
+          <div class="codebig" id="lcode"></div>
+          <div class="members" id="mem"></div>
+          <div class="row" id="hostCtl" style="margin-top: 10px">
+            <label
+              >Add bots:
+              <select id="lbots">
+                <option>0</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+              </select></label
+            ><button id="start">Start game</button>
+          </div>
+          <p class="sub" id="waitMsg"></p>
+          <button class="ghost" id="lv1">Leave</button>
+        </div>
+      </section>
+
+      <section id="game" class="hide">
+        <div class="table">
+          <div class="top">
+            <span id="mode"></span
+            ><span class="row"
+              ><button class="ghost sm" id="mute">🔊 Sound on</button
+              ><button class="ghost sm" id="lv2">Leave</button></span
+            >
+          </div>
+          <div class="opps" id="opps"></div>
+          <div class="mid">
+            <div class="stack" id="stack"></div>
+            <div class="claim" id="claim"></div>
+          </div>
+          <div class="msg" id="msg"></div>
+          <div class="subm" id="sub"></div>
+          <div class="last" id="last"></div>
+          <div class="rev hide" id="rev"></div>
+          <div class="pick" id="pick"></div>
+          <div class="hand" id="hand"></div>
+          <div class="ctl" id="ctl"></div>
+          <details class="log">
+            <summary>Game history</summary>
+            <div id="log"></div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <script>
+      const R = [
+          "A",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "J",
+          "Q",
+          "K",
+        ],
+        S = ["♠", "♥", "♦", "♣"],
+        ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+      const rk = (c) => c % 13,
+        st = (c) => Math.floor(c / 13),
+        $ = (id) => document.getElementById(id),
+        pl = (n) => (n == 1 ? "card" : "cards");
+      let claim = null,
+        db = null,
+        myId,
+        G = null,
+        online = false,
+        room = null,
+        code = "",
+        isHost = false,
+        unsubs = [],
+        sel = new Set(),
+        botT,
+        members = [],
+        AC = null,
+        muted = false,
+        sv = -1;
+      try {
+        myId = localStorage.getItem("bluffId");
+      } catch (e) {}
+      if (!myId) {
+        myId = Math.random().toString(36).slice(2, 10);
+        try {
+          localStorage.setItem("bluffId", myId);
+        } catch (e) {}
+      }
+      try {
+        $("name").value = localStorage.getItem("bluffName") || "";
+      } catch (e) {}
+      const myName = () => {
+        const n = ($("name").value.trim() || "Player").slice(0, 14);
+        try {
+          localStorage.setItem("bluffName", n);
+        } catch (e) {}
+        return n;
+      };
+      const show = (id) =>
+        ["menu", "lobby", "game"].forEach((s) =>
+          $(s).classList.toggle("hide", s !== id),
+        );
+      function shuffle(a) {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      /* ---- sound ---- */
+      function tone(f, d, type = "sine", v = 0.2, t0 = 0) {
+        if (muted || !AC) return;
+        const o = AC.createOscillator(),
+          g = AC.createGain(),
+          t = AC.currentTime + t0;
+        o.type = type;
+        o.frequency.value = f;
+        g.gain.setValueAtTime(v, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + d);
+        o.connect(g);
+        g.connect(AC.destination);
+        o.start(t);
+        o.stop(t + d);
+      }
+      function snd(e) {
+        if (e == "play") {
+          tone(220, 0.09, "square", 0.12);
+          tone(160, 0.1, "square", 0.1, 0.07);
+        } else if (e == "caught") {
+          tone(600, 0.12, "triangle", 0.2);
+          tone(900, 0.3, "triangle", 0.2, 0.12);
+        } else if (e == "honest") {
+          tone(220, 0.2, "sawtooth", 0.15);
+          tone(150, 0.4, "sawtooth", 0.15, 0.18);
+        } else if (e == "pass") {
+          tone(300, 0.12, "triangle", 0.15);
+        } else if (e == "round") {
+          tone(500, 0.1, "triangle", 0.15);
+          tone(380, 0.2, "triangle", 0.15, 0.1);
+        } else if (e == "win") {
+          [523, 659, 784, 1047].forEach((f, i) =>
+            tone(f, 0.25, "triangle", 0.2, i * 0.12),
+          );
+        } else if (e == "start") {
+          [392, 523].forEach((f, i) =>
+            tone(f, 0.15, "triangle", 0.18, i * 0.1),
+          );
+        }
+      }
+      document.addEventListener("pointerdown", () => {
+        if (!AC) {
+          try {
+            AC = new (window.AudioContext || window.webkitAudioContext)();
+          } catch (e) {}
+        }
+        if (AC && AC.state == "suspended") AC.resume();
+      });
+      $("mute").onclick = () => {
+        muted = !muted;
+        $("mute").textContent = muted ? "🔇 Sound off" : "🔊 Sound on";
+      };
+
+      /* ---- game logic ---- */
+      function newGame(list) {
+        const deck = shuffle([...Array(52).keys()]);
+        const players = list.map((p) => ({
+          id: p.id,
+          name: p.name,
+          bot: !!p.bot,
+          hand: [],
+        }));
+        deck.forEach((c, i) => players[i % players.length].hand.push(c));
+        return {
+          players,
+          turn: 0,
+          rank: null,
+          passes: 0,
+          pile: [],
+          last: null,
+          reveal: null,
+          fin: [],
+          over: null,
+          log: ["Game started. " + players[0].name + " goes first."],
+          ev: "start",
+          v: (G ? G.v : 0) + 1,
+        };
+      }
+      const lg = (m) => {
+        G.log.push(m);
+        if (G.log.length > 40) G.log.shift();
+      };
+      const isAct = (i) => !G.fin.includes(i);
+      const nActive = () => G.players.filter((_, i) => isAct(i)).length;
+      function nextA(i) {
+        let j = i;
+        do {
+          j = (j + 1) % G.players.length;
+        } while (!isAct(j));
+        return j;
+      }
+      function settle(i) {
+        if (i != null && isAct(i) && G.players[i].hand.length == 0) {
+          G.fin.push(i);
+          lg(
+            G.players[i].name +
+              " ran out of cards and finished " +
+              ORD[G.fin.length - 1] +
+              "!",
+          );
+        }
+      }
+      function endCheck() {
+        const rem = G.players.map((_, i) => i).filter(isAct);
+        if (rem.length <= 1) {
+          rem.forEach((i) => G.fin.push(i));
+          G.over = true;
+          G.ev = "win";
+          G.last = null;
+          G.rank = null;
+          lg("Game over!");
+        }
+      }
+      function play(cards, rank) {
+        const p = G.players[G.turn];
+        if (G.last) settle(G.last.by);
+        p.hand = p.hand.filter((c) => !cards.includes(c));
+        if (G.rank == null) G.rank = rank;
+        G.pile.push(...cards);
+        G.last = { by: G.turn, n: cards.length, rank: G.rank, cards };
+        G.reveal = null;
+        G.ev = "play";
+        G.passes = 0;
+        lg(
+          p.name +
+            " put " +
+            cards.length +
+            " " +
+            pl(cards.length) +
+            " and said “" +
+            R[G.rank] +
+            "”.",
+        );
+        endCheck();
+        if (!G.over) G.turn = nextA(G.turn);
+        commit();
+      }
+      function call() {
+        const L = G.last,
+          honest = L.cards.every((c) => rk(c) == L.rank),
+          caller = G.turn,
+          loser = honest ? caller : L.by,
+          np = G.pile.length;
+        G.players[loser].hand.push(...G.pile);
+        lg(
+          G.players[caller].name +
+            " called bluff on " +
+            G.players[L.by].name +
+            ": " +
+            (honest ? "it was true!" : "it was a lie!") +
+            " " +
+            G.players[loser].name +
+            " takes " +
+            np +
+            " cards.",
+        );
+        G.reveal = {
+          cards: L.cards,
+          rank: L.rank,
+          honest,
+          caller,
+          by: L.by,
+          loser,
+          n: np,
+        };
+        G.pile = [];
+        G.last = null;
+        G.rank = null;
+        G.passes = 0;
+        G.ev = honest ? "honest" : "caught";
+        if (honest) settle(L.by);
+        G.turn = honest ? (isAct(L.by) ? L.by : nextA(L.by)) : caller;
+        G.reveal.next = G.turn;
+        endCheck();
+        commit();
+      }
+      function pass() {
+        const p = G.players[G.turn];
+        G.reveal = null;
+        G.ev = "pass";
+        G.passes = (G.passes || 0) + 1;
+        lg(p.name + " passed.");
+        const w0 = G.last.by;
+        if (
+          G.passes >= nActive() ||
+          (G.passes >= nActive() - 1 && G.players[w0].hand.length == 0)
+        ) {
+          const w = w0;
+          lg("Everyone passed – " + G.pile.length + " cards are thrown away.");
+          G.pile = [];
+          G.last = null;
+          G.rank = null;
+          G.passes = 0;
+          G.ev = "round";
+          settle(w);
+          endCheck();
+          if (!G.over) {
+            G.turn = isAct(w) ? w : nextA(w);
+            lg(G.players[G.turn].name + " starts a new round.");
+          }
+        } else G.turn = nextA(G.turn);
+        commit();
+      }
+      function bot() {
+        const p = G.players[G.turn];
+        if (G.last && G.last.by == G.turn) {
+          const t = p.hand.filter((c) => rk(c) == G.rank);
+          if (t.length && Math.random() < 0.5)
+            return play(
+              t.slice(0, Math.min(4, 1 + Math.floor(Math.random() * t.length))),
+            );
+          return pass();
+        }
+        if (G.last) {
+          const L = G.last,
+            mine = p.hand.filter((c) => rk(c) == L.rank).length,
+            lh = G.players[L.by].hand.length;
+          const pc =
+            mine + L.n > 4
+              ? 1
+              : lh == 0
+                ? 0.7
+                : 0.1 + 0.13 * L.n + (lh < 4 ? 0.1 : 0);
+          if (Math.random() < pc) return call();
+          if (lh == 0) return pass();
+        }
+        if (G.rank == null) {
+          const cnt = {};
+          p.hand.forEach((c) => (cnt[rk(c)] = (cnt[rk(c)] || 0) + 1));
+          const r = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0],
+            t0 = p.hand.filter((c) => rk(c) == r);
+          if (Math.random() < 0.25 && p.hand.some((c) => rk(c) != r)) {
+            const o = shuffle(p.hand.filter((c) => rk(c) != r));
+            return play(
+              o.slice(0, Math.random() < 0.4 ? 2 : 1),
+              Math.floor(Math.random() * 13),
+            );
+          }
+          return play(
+            t0.slice(0, Math.min(4, 1 + Math.floor(Math.random() * t0.length))),
+            r,
+          );
+        }
+        const t = p.hand.filter((c) => rk(c) == G.rank);
+        let pick;
+        if (!t.length && Math.random() < 0.5) return pass();
+        if (t.length && Math.random() > 0.2)
+          pick = t.slice(
+            0,
+            Math.min(4, 1 + Math.floor(Math.random() * t.length)),
+          );
+        else {
+          const o = shuffle(p.hand.filter((c) => rk(c) != G.rank));
+          pick = o.slice(0, Math.min(o.length, Math.random() < 0.35 ? 2 : 1));
+          if (!pick.length) pick = t;
+        }
+        play(pick);
+      }
+      function commit() {
+        G.v = (G.v || 0) + 1;
+        sel.clear();
+        claim = null;
+        if (online && room)
+          room.update({ s: JSON.stringify(G) }).catch(() => {
+            $("last").textContent = "Sync problem – check your connection";
+          });
+        render();
+      }
+
+      /* ---- screen ---- */
+      const cardEl = (c, cls = "") => {
+        const d = document.createElement("div");
+        d.className = "card " + cls + (st(c) == 1 || st(c) == 2 ? " red" : "");
+        d.innerHTML =
+          "<span>" + R[rk(c)] + "</span><span>" + S[st(c)] + "</span>";
+        return d;
+      };
+      const mk = (t, cls) => {
+        const d = document.createElement("div");
+        d.textContent = t;
+        if (cls) d.className = cls;
+        return d;
+      };
+      function render() {
+        if (!G) return;
+        show("game");
+        const me = online ? G.players.findIndex((p) => p.id == myId) : 0,
+          cur = G.players[G.turn],
+          over = !!G.over,
+          nr = G.rank == null;
+        const myTurn = !over && G.turn == me,
+          meFin = me >= 0 && G.fin.includes(me);
+        if (G.v !== sv) {
+          sv = G.v;
+          snd(G.ev);
+          if (myTurn) setTimeout(() => tone(880, 0.12, "sine", 0.15), 400);
+        }
+        $("mode").textContent = online
+          ? "🔒 Room " + code
+          : "🤖 Playing with bots";
+        // other players
+        const op = $("opps");
+        op.innerHTML = "";
+        G.players.forEach((p, i) => {
+          if (i == me) return;
+          const f = G.fin.indexOf(i),
+            d = document.createElement("div");
+          d.className =
+            "opp" +
+            (i == G.turn && !over ? " turn" : "") +
+            (f >= 0 ? " done" : "");
+          d.append(
+            mk(p.bot ? "🤖" : "🧑", "av"),
+            Object.assign(document.createElement("b"), { textContent: p.name }),
+            mk(
+              f >= 0
+                ? "🏅 Finished " + ORD[f]
+                : "🂠 " + p.hand.length + " " + pl(p.hand.length),
+            ),
+          );
+          op.appendChild(d);
+        });
+        // pile
+        const sk = $("stack");
+        sk.innerHTML = "";
+        for (let i = 0; i < Math.min(G.pile.length, 5); i++) {
+          const c = document.createElement("div");
+          c.className = "card mini back";
+          if (i) c.style.marginLeft = "-22px";
+          sk.appendChild(c);
+        }
+        sk.appendChild(
+          mk(G.pile.length + " " + pl(G.pile.length) + " in the pile", "cnt"),
+        );
+        $("claim").textContent = over
+          ? "🏆 Game over"
+          : nr
+            ? "New round – the player picks any number"
+            : "Everyone must say: “" + R[G.rank] + "”";
+        // messages
+        const ln = G.last ? G.players[G.last.by].name : "";
+        let msg, sub;
+        if (over) {
+          const w = G.fin[0];
+          msg = w == me ? "You won! 🎉" : G.players[w].name + " won! 🏆";
+          sub = G.fin
+            .map(
+              (i, k) =>
+                (["🥇", "🥈", "🥉"][k] || "🔸") +
+                " " +
+                (i == me ? "You" : G.players[i].name),
+            )
+            .join("   ");
+        } else if (meFin) {
+          msg = "You finished " + ORD[G.fin.indexOf(me)] + "! 🎉";
+          sub =
+            "You are safe. Watch the others – the game ends when one player is left.";
+        } else if (myTurn) {
+          if (nr) {
+            msg = "Your turn – start a new round";
+            sub =
+              "① Choose a number to say  ② Tap 1–4 of your cards  ③ Press Play. You can lie!";
+          } else if (G.last.by == me) {
+            msg = "Everyone passed";
+            sub =
+              "Want to add more “" +
+              R[G.rank] +
+              "” cards? Play them now. Or press Pass to end the round and start a new one.";
+          } else {
+            msg = "Your turn";
+            sub =
+              ln +
+              " says the cards are “" +
+              R[G.rank] +
+              "”. Believe them? Then play your cards as “" +
+              R[G.rank] +
+              "” or Pass. Think it’s a lie? Press Call Bluff.";
+          }
+        } else {
+          msg = "Waiting for " + cur.name + "…";
+          sub = cur.bot
+            ? "The bot is thinking."
+            : "Another player is choosing.";
+        }
+        $("msg").textContent = msg;
+        $("sub").textContent = sub;
+        $("last").textContent =
+          G.last && !over
+            ? ln +
+              " put " +
+              G.last.n +
+              " " +
+              pl(G.last.n) +
+              " face-down and said “" +
+              R[G.last.rank] +
+              "”. Passes so far: " +
+              (G.passes || 0) +
+              " of " +
+              (nActive() - 1) +
+              "."
+            : "";
+        // reveal
+        const rv = $("rev");
+        rv.classList.toggle("hide", !G.reveal);
+        if (G.reveal) {
+          const r = G.reveal;
+          rv.className = "rev" + (r.honest ? "" : " shake");
+          rv.innerHTML = "";
+          rv.appendChild(
+            mk(
+              (r.honest ? "✅ It was true! " : "🚨 Caught lying! ") +
+                G.players[r.loser].name +
+                " takes " +
+                r.n +
+                " cards. " +
+                G.players[r.next].name +
+                " plays next.",
+            ),
+          );
+          const w = document.createElement("div");
+          w.className = "row";
+          r.cards.forEach((c) => w.appendChild(cardEl(c, "mini")));
+          rv.appendChild(w);
+        }
+        // number picker
+        const pk = $("pick");
+        pk.innerHTML = "";
+        if (myTurn && nr)
+          R.forEach((r, i) => {
+            const b = document.createElement("button");
+            b.textContent = r;
+            b.className = claim === i ? "on" : "";
+            b.onclick = () => {
+              claim = i;
+              tone(700, 0.04, "sine", 0.1);
+              render();
+            };
+            pk.appendChild(b);
+          });
+        // my hand
+        const h = $("hand");
+        h.innerHTML = "";
+        if (me >= 0 && !over)
+          [...G.players[me].hand]
+            .sort((a, b) => rk(a) - rk(b) || st(a) - st(b))
+            .forEach((c) => {
+              const e = cardEl(c, sel.has(c) ? "sel" : "");
+              e.onclick = () => {
+                if (!myTurn) return;
+                if (sel.has(c)) sel.delete(c);
+                else if (sel.size < 4) sel.add(c);
+                tone(800, 0.04, "sine", 0.1);
+                render();
+              };
+              h.appendChild(e);
+            });
+        // buttons
+        const ctl = $("ctl");
+        ctl.innerHTML = "";
+        const btn = (t, cls, fn, dis) => {
+          const b = document.createElement("button");
+          b.textContent = t;
+          b.className = cls;
+          b.disabled = !!dis;
+          b.onclick = fn;
+          ctl.appendChild(b);
+        };
+        if (over) {
+          if (!online || isHost)
+            btn("🔁 Play again", "alt", () => {
+              G = newGame(G.players);
+              commit();
+            });
+          else ctl.appendChild(mk("Waiting for the host to play again…"));
+        } else if (myTurn) {
+          const cl = nr ? claim : G.rank;
+          if (G.last && G.last.by != G.turn) btn("🚨 Call Bluff", "red", call);
+          btn(
+            !sel.size
+              ? "Tap your cards"
+              : cl == null
+                ? "Choose a number above"
+                : "Play " +
+                  sel.size +
+                  " " +
+                  pl(sel.size) +
+                  " as “" +
+                  R[cl] +
+                  "”",
+            "",
+            () => play([...sel], cl),
+            !sel.size || cl == null,
+          );
+          if (!nr) btn("⏭ Pass", "ghost", pass);
+        }
+        const lgEl = $("log");
+        lgEl.innerHTML = "";
+        [...G.log].reverse().forEach((m) => lgEl.appendChild(mk(m)));
+        clearTimeout(botT);
+        if (!over && cur.bot && (!online || isHost)) {
+          const v = G.v;
+          botT = setTimeout(() => {
+            if (G && G.v == v) bot();
+          }, 1400);
+        }
+      }
+
+      /* ---- menu ---- */
+      function leave() {
+        unsubs.forEach((u) => {
+          try {
+            u();
+          } catch (e) {}
+        });
+        unsubs = [];
+        clearTimeout(botT);
+        if (online && code && db) {
+          try {
+            db.doc(`rooms/${code}/members/${myId}`).delete();
+          } catch (e) {}
+        }
+        G = null;
+        online = false;
+        room = null;
+        code = "";
+        isHost = false;
+        show("menu");
+      }
+      $("lv1").onclick = $("lv2").onclick = leave;
+      $("goBots").onclick = () => {
+        online = false;
+        G = null;
+        const n = +$("nbots").value;
+        G = newGame([
+          { id: myId, name: myName() },
+          ...Array.from({ length: n }, (_, i) => ({
+            id: "b" + i,
+            name: "Bot " + (i + 1),
+            bot: true,
+          })),
+        ]);
+        render();
+      };
+
+      /* ---- online rooms ---- */
+      function enterRoom(c, host) {
+        online = true;
+        code = c;
+        isHost = host;
+        room = db.doc("rooms/" + c);
+        show("lobby");
+        $("lcode").textContent = c;
+        $("hostCtl").classList.toggle("hide", !host);
+        unsubs.push(
+          db.collection(`rooms/${c}/members`).onSnapshot((s) => {
+            members = s.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => a.t - b.t);
+            $("mem").innerHTML = "";
+            members.forEach((m) =>
+              $("mem").appendChild(
+                mk("👤 " + m.name + (m.id == myId ? " (you)" : "")),
+              ),
+            );
+            $("waitMsg").textContent = host
+              ? "Wait for your friends to join, then press Start. You can add bots too."
+              : "Waiting for the host to start…";
+          }),
+        );
+        unsubs.push(
+          room.onSnapshot((s) => {
+            if (!s.exists) {
+              if (!host) {
+                $("merr").textContent = "Room closed.";
+                leave();
+              }
+              return;
+            }
+            const d = s.data();
+            if (!d.s) return;
+            let g;
+            try {
+              g = JSON.parse(d.s);
+            } catch (e) {
+              return;
+            }
+            if (!G || g.v >= G.v) {
+              G = g;
+              if (G.players.some((p) => p.id == myId)) render();
+            }
+          }),
+        );
+      }
+      $("mk").onclick = async () => {
+        if (!db) return;
+        $("merr").textContent = "";
+        const c = Array.from(
+          { length: 4 },
+          () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)],
+        ).join("");
+        try {
+          await db.doc("rooms/" + c).set({ host: myId, s: "", t: Date.now() });
+          await db
+            .doc(`rooms/${c}/members/${myId}`)
+            .set({ name: myName(), t: Date.now() });
+          enterRoom(c, true);
+        } catch (e) {
+          $("merr").textContent =
+            "Could not make room: " + (e.message || e.code);
+        }
+      };
+      $("jn").onclick = async () => {
+        if (!db) return;
+        const c = $("jc").value.trim().toUpperCase();
+        $("merr").textContent = "";
+        if (c.length != 4) {
+          $("merr").textContent = "Type the 4-letter room code.";
+          return;
+        }
+        try {
+          const s = await db.doc("rooms/" + c).get();
+          if (!s.exists) {
+            $("merr").textContent = "Room not found.";
+            return;
+          }
+          if (s.data().s) {
+            $("merr").textContent = "That game has already started.";
+            return;
+          }
+          await db
+            .doc(`rooms/${c}/members/${myId}`)
+            .set({ name: myName(), t: Date.now() });
+          enterRoom(c, s.data().host == myId);
+        } catch (e) {
+          $("merr").textContent = "Could not join: " + (e.message || e.code);
+        }
+      };
+      $("start").onclick = () => {
+        const nb = +$("lbots").value,
+          list = members.slice(0, 6).map((m) => ({ id: m.id, name: m.name }));
+        for (let i = 0; i < nb && list.length < 6; i++)
+          list.push({ id: "b" + i, name: "Bot " + (i + 1), bot: true });
+        if (list.length < 2) {
+          $("waitMsg").textContent =
+            "You need at least 2 players. Add a bot or wait for a friend.";
+          return;
+        }
+        G = null;
+        G = newGame(list);
+        room
+          .update({ s: JSON.stringify(G) })
+          .catch(
+            (e) =>
+              ($("waitMsg").textContent = "Error: " + (e.message || e.code)),
+          );
+        render();
+      };
+
+      /* ---- online needs the db feature ---- */
+      ["mk", "jn"].forEach((i) => ($(i).disabled = true));
+      $("onNote").textContent = "Checking online play…";
+      (async () => {
+        try {
+          const d = await window.claude?.use("db");
+          if (d) {
+            db = d;
+            ["mk", "jn"].forEach((i) => ($(i).disabled = false));
+            $("onNote").textContent =
+              "Make a room and send the 4-letter code to friends. Friends need this page’s link too.";
+          } else
+            $("onNote").textContent =
+              "Online rooms are not available here. Bots still work.";
+        } catch (e) {
+          $("onNote").textContent =
+            "Online rooms are not available. Bots still work.";
+        }
+      })();
+    </script>
+  </body>
+</html>
